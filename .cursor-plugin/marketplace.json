@@ -1,0 +1,16 @@
+{
+  "name": "zooce",
+  "owner": {
+    "name": "Zooce"
+  },
+  "metadata": {
+    "description": "Personal agent skills."
+  },
+  "plugins": [
+    {
+      "name": "zooce",
+      "source": "./",
+      "description": "Personal skills for principles, review, writing, and understanding a problem."
+    }
+  ]
+}

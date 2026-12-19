@@ -1,6 +1,12 @@
 # zooce
 
-Plugin for Grok and Claude Code. It only contains skills for now. Each skill is a `SKILL.md`. The marketplace has the same name.
+Plugin for Grok, Grok Build, and Claude Code. Each skill is a `SKILL.md`. The `code-reviewer` agent reviews a branch. The marketplace has the same name.
+
+## Agents
+
+| Agent | Description |
+| ----- | ----------- |
+| [code-reviewer](./agents/code-reviewer.md) | Read-only review of the current branch against the target branch and the task. Reports Act On findings, a verdict, and a risk. |
 
 ## Skills
 
@@ -47,12 +53,19 @@ claude plugin marketplace add Zooce/skills
 claude plugin install zooce@zooce
 ```
 
+In Grok Build, open Customize, choose From GitHub Repository, import `Zooce/skills`, then install `zooce` at User scope.
+
 ## Layout
 
 ```
 .claude-plugin/
   plugin.json
   marketplace.json
+.cursor-plugin/
+  plugin.json
+  marketplace.json
+agents/
+  code-reviewer.md
 skills/
   skill-name/
     SKILL.md
