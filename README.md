@@ -1,12 +1,18 @@
 # zooce
 
-Plugin for Grok, Grok Build, and Claude Code. Each skill is a `SKILL.md`. The `code-reviewer` agent reviews a branch. The marketplace has the same name.
+Plugin for Grok, Grok Build, and Claude Code. Each skill is a `SKILL.md`. The `code-reviewer` agent reviews a branch before it becomes a pull request. The marketplace has the same name.
 
 ## Agents
 
 | Agent | Description |
 | ----- | ----------- |
-| [code-reviewer](./agents/code-reviewer.md) | Read-only review of the current branch against the target branch and the task. Reports Act On findings, a verdict, and a risk. |
+| [code-reviewer](./agents/code-reviewer.md) | Read-only review of the current branch against the target branch and the task. Runs before a pull request, for every target branch. Reports Act On findings, a verdict, and a risk. |
+
+## Rules
+
+| Rule | Description |
+| ---- | ----------- |
+| [review-before-pr](./rules/review-before-pr.mdc) | Launch `code-reviewer` before pushing a change that will become a pull request, for every target branch. |
 
 ## Skills
 
@@ -78,6 +84,8 @@ mise run verify
   marketplace.json
 agents/
   code-reviewer.md
+rules/
+  review-before-pr.mdc
 skills/
   skill-name/
     SKILL.md
