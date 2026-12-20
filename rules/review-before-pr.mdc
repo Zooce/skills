@@ -1,0 +1,8 @@
+---
+description: Run the code-reviewer agent before any change that will become a pull request, for every target branch.
+alwaysApply: true
+---
+
+Before you open or update a pull request, launch the `code-reviewer` subagent on the current branch. Do this for every target branch.
+
+Give the subagent the task, the target branch, and the diff against that branch. If the verdict is `FIX_REQUIRED`, fix every Act On finding and launch `code-reviewer` again. Do not open or update the pull request while Act On findings remain.
