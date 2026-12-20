@@ -12,7 +12,7 @@ Plugin for Grok, Grok Build, and Claude Code. Each skill is a `SKILL.md`. The `c
 
 | Rule | Description |
 | ---- | ----------- |
-| [review-before-pr](./rules/review-before-pr.mdc) | Launch `code-reviewer` before opening or updating a pull request, for every target branch. |
+| [review-before-pr](./rules/review-before-pr.mdc) | Launch `code-reviewer` before pushing a change that will become a pull request, for every target branch. |
 
 ## Skills
 
