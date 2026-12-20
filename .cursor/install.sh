@@ -3,4 +3,4 @@ set -euo pipefail
 [ ! -d '/agent/repos/skills' ] || cd '/agent/repos/skills' || exit $?
 mise trust --yes
 mise install
-npm ci
+mise exec -- npm ci
