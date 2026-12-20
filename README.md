@@ -61,6 +61,18 @@ claude plugin install zooce@zooce
 
 In Grok Build, open Customize, choose From GitHub Repository, import `Zooce/skills`, then install `zooce` at User scope.
 
+## Verify
+
+Install [mise](https://mise.jdx.dev/), then run:
+
+```bash
+mise trust
+mise install
+mise run verify
+```
+
+`mise run verify` checks the plugin manifests against the vendored schemas from [cursor/plugins](https://github.com/cursor/plugins), then runs the validator tests.
+
 ## Layout
 
 ```
