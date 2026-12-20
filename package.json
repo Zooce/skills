@@ -1,0 +1,18 @@
+{
+  "name": "zooce-skills",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.24.0"
+  },
+  "scripts": {
+    "validate": "node scripts/validate-plugin.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "npm run validate && npm test"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "yaml": "2.9.1"
+  }
+}
