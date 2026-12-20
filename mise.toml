@@ -1,0 +1,11 @@
+[tools]
+node = "22.24.0"
+
+[tasks.validate]
+run = "npm run validate"
+
+[tasks.test]
+run = "npm test"
+
+[tasks.verify]
+run = "npm run verify"

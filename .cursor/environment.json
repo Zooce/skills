@@ -1,0 +1,5 @@
+{
+  "user": "ubuntu",
+  "baseInstall": "[ ! -d '/agent/repos/skills' ] || cd '/agent/repos/skills' || exit $?; bash .cursor/base-install.sh",
+  "install": "bash .cursor/install.sh"
+}
