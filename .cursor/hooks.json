@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "command": "node hooks/verify-stop.mjs",
+        "timeout": 180,
+        "loop_limit": 2
+      }
+    ]
+  }
+}

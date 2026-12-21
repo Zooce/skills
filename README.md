@@ -1,6 +1,6 @@
 # zooce
 
-Plugin for Grok, Grok Build, and Claude Code. Each skill is a `SKILL.md`. The `code-reviewer` agent reviews a branch before it becomes a pull request. The marketplace has the same name.
+Plugin for Grok Build. Each skill is a `SKILL.md`. The `code-reviewer` agent reviews a branch before it becomes a pull request. The marketplace has the same name.
 
 ## Agents
 
@@ -47,19 +47,7 @@ npx skills add Zooce/skills
 npx skills add Zooce/skills@code-review
 ```
 
-The plugin:
-
-```bash
-# Grok
-grok plugin marketplace add Zooce/skills
-grok plugin install zooce --trust
-
-# Claude Code
-claude plugin marketplace add Zooce/skills
-claude plugin install zooce@zooce
-```
-
-In Grok Build, open Customize, choose From GitHub Repository, import `Zooce/skills`, then install `zooce` at User scope.
+In Grok Build, open Customize, choose From GitHub Repository, import `Zooce/skills`, then install `zooce` at User scope. The marketplace index is `.cursor-plugin/marketplace.json`.
 
 ## Verify
 
@@ -71,17 +59,51 @@ mise install
 mise run verify
 ```
 
-`mise run verify` checks the plugin manifests against the vendored schemas from [cursor/plugins](https://github.com/cursor/plugins), then runs the validator tests.
+`mise run verify` checks the plugin manifests against the vendored schemas from [cursor/plugins](https://github.com/cursor/plugins), then runs the validator and hook tests.
+
+## Stop hook
+
+The plugin ships a `stop` hook in [`hooks/hooks.json`](./hooks/hooks.json). After a completed turn with code changes, [`hooks/verify-stop.mjs`](./hooks/verify-stop.mjs) runs the repo verification command. On failure it returns a `followup_message` so the agent keeps working. The hook writes `{}` to allow stop when `status` is `aborted` or `error`, when the tree has no uncommitted or branch changes, when no verification command exists, or when `loop_count` is already 2.
+
+Command selection, in order:
+
+1. `.cursor/stop-verify.json` with a `command` string
+2. `mise run verify` when `mise.toml` or `.mise.toml` defines a `verify` task
+3. `npm run verify` when `package.json` defines `scripts.verify`
+
+Plugin `stop` hooks run from the workspace root, so the plugin command uses `${CURSOR_PLUGIN_ROOT}`. Cloud agents load project hooks from `.cursor/hooks.json`. This repo commits [`.cursor/hooks.json`](./.cursor/hooks.json) and sets the verification command in [`.cursor/stop-verify.json`](./.cursor/stop-verify.json).
+
+Grok Build sessions with the plugin installed already run the plugin hook. For cloud agents in another repo, commit the script and this `.cursor/hooks.json`:
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "command": "node hooks/verify-stop.mjs",
+        "timeout": 180,
+        "loop_limit": 2
+      }
+    ]
+  }
+}
+```
+
+Copy `hooks/verify-stop.mjs` into that repo. Set `.cursor/stop-verify.json` when auto-detection would pick the wrong command.
 
 ## Layout
 
 ```
-.claude-plugin/
-  plugin.json
-  marketplace.json
+AGENTS.md
 .cursor-plugin/
   plugin.json
   marketplace.json
+.cursor/
+  hooks.json
+hooks/
+  hooks.json
+  verify-stop.mjs
 agents/
   code-reviewer.md
 rules/

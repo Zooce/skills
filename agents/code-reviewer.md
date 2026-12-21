@@ -26,6 +26,8 @@ Risk: `LOW` or `HIGH`, with a one-line reason.
 
 `FIX_REQUIRED` when any Act On issue remains. `APPROVE` when none remain.
 
-`HIGH` when the change can put user data at risk (auth, permissions, migrations, data deletion, PII), change monetary cost (paid services, billing, unbounded usage), or add a major feature zooce did not ask for. A high-risk change stops for zooce to review and merge, even when the verdict is `APPROVE`.
+`HIGH` when the change can put user data at risk (auth, permissions, migrations, data deletion, PII), change monetary cost (paid services, billing, unbounded usage), or add a major feature zooce did not ask for.
 
-`LOW` when none of those apply and no Act On issues remain. Low risk lets a cloud agent merge to `stage` after `mise run verify` passes.
+`LOW` when none of those apply and no Act On issues remain.
+
+Branching, merging, and deployment follow each repository's own `AGENTS.md` or `.cursor/rules/`.
