@@ -155,6 +155,41 @@ describe("validate-plugin", () => {
     assert.match(result.stderr, /\.claude-plugin\/marketplace\.json is missing/);
   });
 
+  it("rejects a plugin stop hook that omits CURSOR_PLUGIN_ROOT", () => {
+    const root = makeValidFixture();
+    mkdirSync(join(root, "hooks"));
+    writeJson(join(root, "hooks/hooks.json"), {
+      version: 1,
+      hooks: {
+        stop: [{ command: "node hooks/verify-stop.mjs", loop_limit: 2 }],
+      },
+    });
+    writeFileSync(join(root, "hooks/verify-stop.mjs"), "#!/usr/bin/env node\n");
+    const result = runValidator(root);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /CURSOR_PLUGIN_ROOT/);
+  });
+
+  it("rejects a stop hook script that is not executable", () => {
+    const root = makeValidFixture();
+    mkdirSync(join(root, "hooks"));
+    writeJson(join(root, "hooks/hooks.json"), {
+      version: 1,
+      hooks: {
+        stop: [
+          {
+            command: 'node "${CURSOR_PLUGIN_ROOT}/hooks/verify-stop.mjs"',
+            loop_limit: 2,
+          },
+        ],
+      },
+    });
+    writeFileSync(join(root, "hooks/verify-stop.mjs"), "#!/usr/bin/env node\n");
+    const result = runValidator(root);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /must be executable/);
+  });
+
   it("rejects mismatched manifest versions", () => {
     const root = makeValidFixture();
     const path = join(root, ".claude-plugin/plugin.json");

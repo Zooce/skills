@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { accessSync, constants, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
@@ -373,6 +373,10 @@ export function validatePluginRepo(root) {
     }
   }
 
+  validateHooksManifest(root, "hooks/hooks.json", { plugin: true }, fail);
+  validateHooksManifest(root, ".cursor/hooks.json", { plugin: false }, fail);
+  validateStopVerifyConfig(root, fail);
+
   const agentFiles = listAgentFiles(join(root, "agents"));
   for (const agentFile of agentFiles) {
     const rel = relative(root, agentFile);
@@ -405,6 +409,118 @@ export function validatePluginRepo(root) {
   }
 
   return errors;
+}
+
+function isExecutable(path) {
+  try {
+    accessSync(path, constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function hookScriptPath(root, command, plugin) {
+  if (typeof command !== "string" || command.length === 0) {
+    return null;
+  }
+  const pluginMatch = command.match(/\$\{CURSOR_PLUGIN_ROOT\}\/([^"'\s]+)/);
+  if (pluginMatch) {
+    return join(root, pluginMatch[1]);
+  }
+  const relativeMatch = command.match(/(?:^|\s)(?:node|bash|sh)\s+("?)([^"'\s]+)\1/);
+  if (relativeMatch) {
+    return join(root, relativeMatch[2]);
+  }
+  if (!plugin && !command.includes(" ")) {
+    return join(root, command);
+  }
+  return null;
+}
+
+function validateHooksManifest(root, relPath, options, fail) {
+  const path = join(root, relPath);
+  if (!existsSync(path)) {
+    return;
+  }
+  let manifest;
+  try {
+    manifest = loadJson(path);
+  } catch (error) {
+    fail(`${relPath} is invalid JSON: ${error.message}`);
+    return;
+  }
+  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) {
+    fail(`${relPath} must be a JSON object.`);
+    return;
+  }
+  if (manifest.version !== 1) {
+    fail(`${relPath} version must be 1.`);
+  }
+  if (!manifest.hooks || typeof manifest.hooks !== "object" || Array.isArray(manifest.hooks)) {
+    fail(`${relPath} needs a hooks object.`);
+    return;
+  }
+  const stopHooks = manifest.hooks.stop;
+  if (!Array.isArray(stopHooks) || stopHooks.length === 0) {
+    fail(`${relPath} needs a non-empty hooks.stop array.`);
+    return;
+  }
+  for (const [index, hook] of stopHooks.entries()) {
+    const label = `${relPath} hooks.stop[${index}]`;
+    if (!hook || typeof hook !== "object" || Array.isArray(hook)) {
+      fail(`${label} must be an object.`);
+      continue;
+    }
+    if (typeof hook.command !== "string" || hook.command.trim().length === 0) {
+      fail(`${label} needs a command string.`);
+      continue;
+    }
+    if (options.plugin && !hook.command.includes("${CURSOR_PLUGIN_ROOT}")) {
+      fail(
+        `${label} command must include \${CURSOR_PLUGIN_ROOT}. Plugin stop hooks run from the workspace root.`,
+      );
+    }
+    if (hook.loop_limit !== 2 && hook.loop_limit !== 3) {
+      fail(`${label} loop_limit must be 2 or 3.`);
+    }
+    if (hook.timeout !== undefined && (typeof hook.timeout !== "number" || hook.timeout <= 0)) {
+      fail(`${label} timeout must be a positive number of seconds.`);
+    }
+    const scriptPath = hookScriptPath(root, hook.command, options.plugin);
+    if (!scriptPath) {
+      fail(`${label} command must name a script path.`);
+      continue;
+    }
+    if (!existsSync(scriptPath)) {
+      fail(`${label} script is missing: ${relative(root, scriptPath)}`);
+      continue;
+    }
+    if (!isExecutable(scriptPath)) {
+      fail(`${relative(root, scriptPath)} must be executable.`);
+    }
+  }
+}
+
+function validateStopVerifyConfig(root, fail) {
+  const path = join(root, ".cursor/stop-verify.json");
+  if (!existsSync(path)) {
+    return;
+  }
+  let config;
+  try {
+    config = loadJson(path);
+  } catch (error) {
+    fail(`.cursor/stop-verify.json is invalid JSON: ${error.message}`);
+    return;
+  }
+  if (!config || typeof config !== "object" || Array.isArray(config)) {
+    fail(".cursor/stop-verify.json must be a JSON object.");
+    return;
+  }
+  if (typeof config.command !== "string" || config.command.trim().length === 0) {
+    fail(".cursor/stop-verify.json needs a non-empty command string.");
+  }
 }
 
 function main() {
