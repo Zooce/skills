@@ -1,6 +1,6 @@
 # zooce
 
-Plugin for Grok and Grok Build. Each skill is a `SKILL.md`. The `code-reviewer` agent reviews a branch before it becomes a pull request. The marketplace has the same name.
+Plugin for Grok Build. Each skill is a `SKILL.md`. The `code-reviewer` agent reviews a branch before it becomes a pull request. The marketplace has the same name.
 
 ## Agents
 
@@ -47,14 +47,7 @@ npx skills add Zooce/skills
 npx skills add Zooce/skills@code-review
 ```
 
-The plugin:
-
-```bash
-grok plugin marketplace add Zooce/skills
-grok plugin install zooce --trust
-```
-
-In Grok Build, open Customize, choose From GitHub Repository, import `Zooce/skills`, then install `zooce` at User scope.
+In Grok Build, open Customize, choose From GitHub Repository, import `Zooce/skills`, then install `zooce` at User scope. The marketplace index is `.cursor-plugin/marketplace.json`.
 
 ## Verify
 
