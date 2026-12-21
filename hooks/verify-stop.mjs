@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const LOOP_LIMIT = 2;
@@ -40,16 +40,6 @@ function parsePayload(raw) {
   }
 }
 
-function workspaceRoot(payload) {
-  if (typeof process.env.CURSOR_PROJECT_DIR === "string" && process.env.CURSOR_PROJECT_DIR) {
-    return resolve(process.env.CURSOR_PROJECT_DIR);
-  }
-  if (Array.isArray(payload.workspace_roots) && typeof payload.workspace_roots[0] === "string") {
-    return resolve(payload.workspace_roots[0]);
-  }
-  return resolve(process.cwd());
-}
-
 function git(root, args) {
   return spawnSync("git", args, {
     cwd: root,
@@ -57,9 +47,68 @@ function git(root, args) {
   });
 }
 
-function isGitRepo(root) {
-  const result = git(root, ["rev-parse", "--is-inside-work-tree"]);
-  return result.status === 0 && result.stdout.trim() === "true";
+function gitToplevel(dir) {
+  if (!existsSync(dir)) {
+    return null;
+  }
+  try {
+    if (!statSync(dir).isDirectory()) {
+      return null;
+    }
+  } catch {
+    return null;
+  }
+  const result = git(dir, ["rev-parse", "--show-toplevel"]);
+  if (result.status !== 0) {
+    return null;
+  }
+  const top = result.stdout.trim();
+  return top.length > 0 ? top : null;
+}
+
+function findGitRoots(start, depth, found) {
+  const top = gitToplevel(start);
+  if (top) {
+    found.add(top);
+    return;
+  }
+  if (depth <= 0 || !existsSync(start)) {
+    return;
+  }
+  let entries;
+  try {
+    entries = readdirSync(start, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory()) {
+      continue;
+    }
+    if (entry.name === "node_modules" || entry.name === ".git") {
+      continue;
+    }
+    findGitRoots(join(start, entry.name), depth - 1, found);
+  }
+}
+
+function collectGitRoots(payload) {
+  const starts = [process.cwd()];
+  if (typeof process.env.CURSOR_PROJECT_DIR === "string" && process.env.CURSOR_PROJECT_DIR) {
+    starts.push(process.env.CURSOR_PROJECT_DIR);
+  }
+  if (Array.isArray(payload.workspace_roots)) {
+    for (const root of payload.workspace_roots) {
+      if (typeof root === "string" && root.length > 0) {
+        starts.push(root);
+      }
+    }
+  }
+  const found = new Set();
+  for (const start of starts) {
+    findGitRoots(resolve(start), 3, found);
+  }
+  return [...found];
 }
 
 function defaultBranch(root) {
@@ -85,9 +134,6 @@ function defaultBranch(root) {
 }
 
 function hasWorkToVerify(root) {
-  if (!isGitRepo(root)) {
-    return false;
-  }
   const porcelain = git(root, ["status", "--porcelain"]);
   if (porcelain.status !== 0) {
     return false;
@@ -207,39 +253,40 @@ function main() {
     return;
   }
 
-  const root = workspaceRoot(payload);
-  if (!hasWorkToVerify(root)) {
-    allowStop();
-    return;
-  }
-
-  const detected = detectVerifyCommand(root);
-  if (detected.error) {
-    followUp(
-      `${detected.error} Fix the file or remove it, then stop again.`,
+  const roots = collectGitRoots(payload);
+  const failures = [];
+  for (const root of roots) {
+    if (!hasWorkToVerify(root)) {
+      continue;
+    }
+    const detected = detectVerifyCommand(root);
+    if (detected.error) {
+      failures.push(`${detected.error} Fix the file or remove it, then stop again.`);
+      continue;
+    }
+    if (!detected.command) {
+      continue;
+    }
+    const result = runVerify(root, detected.command);
+    if (result.status === 0) {
+      continue;
+    }
+    const combined = `${result.stdout ?? ""}${result.stderr ?? ""}`;
+    const tail = outputTail(combined) || "(no output)";
+    const reason =
+      result.error && result.error.code === "ETIMEDOUT"
+        ? `timed out after ${VERIFY_TIMEOUT_MS / 1000}s`
+        : `exited ${result.status ?? "without a status"}`;
+    failures.push(
+      `Verification failed in ${root}: \`${detected.command}\` ${reason}. Fix the failures, then stop again.\n\n${tail}`,
     );
-    return;
   }
-  if (!detected.command) {
+
+  if (failures.length === 0) {
     allowStop();
     return;
   }
-
-  const result = runVerify(root, detected.command);
-  if (result.status === 0) {
-    allowStop();
-    return;
-  }
-
-  const combined = `${result.stdout ?? ""}${result.stderr ?? ""}`;
-  const tail = outputTail(combined) || "(no output)";
-  const reason =
-    result.error && result.error.code === "ETIMEDOUT"
-      ? `timed out after ${VERIFY_TIMEOUT_MS / 1000}s`
-      : `exited ${result.status ?? "without a status"}`;
-  followUp(
-    `Verification failed: \`${detected.command}\` ${reason}. Fix the failures, then stop again.\n\n${tail}`,
-  );
+  followUp(failures.join("\n\n"));
 }
 
 main();

@@ -202,6 +202,38 @@ describe("verify-stop hook", () => {
     const body = parseStdout(runHook(root, "not-json"));
     assert.deepEqual(body, {});
   });
+
+  it("finds a nested git repo when the workspace root is not a git repo", () => {
+    const workspace = mkdtempSync(join(tmpdir(), "zooce-workspace-"));
+    temps.push(workspace);
+    const root = join(workspace, "repos", "app");
+    mkdirSync(root, { recursive: true });
+    git(root, ["init", "-b", "main"]);
+    git(root, ["config", "user.email", "hooks@example.com"]);
+    git(root, ["config", "user.name", "Hook Test"]);
+    writeFileSync(join(root, "README.md"), "fixture\n");
+    git(root, ["add", "README.md"]);
+    git(root, ["commit", "-m", "init"]);
+    writeFileSync(join(root, "dirty.txt"), "change\n");
+    mkdirSync(join(root, ".cursor"));
+    writeJson(join(root, ".cursor/stop-verify.json"), {
+      command: "node -e \"console.error('nested-verify'); process.exit(1)\"",
+    });
+    const env = { ...process.env, CURSOR_PROJECT_DIR: workspace };
+    delete env.ZOOCE_STOP_VERIFY_RUNNING;
+    const result = spawnSync(process.execPath, [hookScript], {
+      cwd: workspace,
+      encoding: "utf8",
+      input: JSON.stringify({
+        status: "completed",
+        loop_count: 0,
+        workspace_roots: [workspace],
+      }),
+      env,
+    });
+    const body = parseStdout(result);
+    assert.match(body.followup_message, /nested-verify/);
+  });
 });
 
 describe("verify-stop script mode", () => {
