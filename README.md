@@ -1,6 +1,6 @@
 # zooce
 
-Plugin for Grok, Grok Build, and Claude Code. Each skill is a `SKILL.md`. The `code-reviewer` agent reviews a branch before it becomes a pull request. The marketplace has the same name.
+Plugin for Grok and Grok Build. Each skill is a `SKILL.md`. The `code-reviewer` agent reviews a branch before it becomes a pull request. The marketplace has the same name.
 
 ## Agents
 
@@ -50,13 +50,8 @@ npx skills add Zooce/skills@code-review
 The plugin:
 
 ```bash
-# Grok
 grok plugin marketplace add Zooce/skills
 grok plugin install zooce --trust
-
-# Claude Code
-claude plugin marketplace add Zooce/skills
-claude plugin install zooce@zooce
 ```
 
 In Grok Build, open Customize, choose From GitHub Repository, import `Zooce/skills`, then install `zooce` at User scope.
@@ -104,14 +99,10 @@ Grok Build sessions with the plugin installed already run the plugin hook. For c
 
 Copy `hooks/verify-stop.mjs` into that repo. Set `.cursor/stop-verify.json` when auto-detection would pick the wrong command.
 
-Claude Code loads `hooks/hooks.json` and ignores the camelCase `stop` event. `.claude-plugin/plugin.json` leaves the hooks field unset.
-
 ## Layout
 
 ```
-.claude-plugin/
-  plugin.json
-  marketplace.json
+AGENTS.md
 .cursor-plugin/
   plugin.json
   marketplace.json

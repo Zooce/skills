@@ -118,8 +118,6 @@ export function validatePluginRepo(root) {
 
   const cursorPluginPath = join(root, ".cursor-plugin/plugin.json");
   const cursorMarketplacePath = join(root, ".cursor-plugin/marketplace.json");
-  const claudePluginPath = join(root, ".claude-plugin/plugin.json");
-  const claudeMarketplacePath = join(root, ".claude-plugin/marketplace.json");
 
   if (!existsSync(cursorPluginPath)) {
     fail(
@@ -129,16 +127,6 @@ export function validatePluginRepo(root) {
   if (!existsSync(cursorMarketplacePath)) {
     fail(
       ".cursor-plugin/marketplace.json is missing. Grok Build GitHub import needs this marketplace file.",
-    );
-  }
-  if (!existsSync(claudePluginPath)) {
-    fail(
-      ".claude-plugin/plugin.json is missing. Keep the Claude Code plugin manifest.",
-    );
-  }
-  if (!existsSync(claudeMarketplacePath)) {
-    fail(
-      ".claude-plugin/marketplace.json is missing. Claude Code and Grok CLI marketplace install need this file.",
     );
   }
 
@@ -249,92 +237,6 @@ export function validatePluginRepo(root) {
         }
       }
     }
-  }
-
-  let claudePlugin = null;
-  if (existsSync(claudePluginPath)) {
-    try {
-      claudePlugin = loadJson(claudePluginPath);
-    } catch (error) {
-      fail(`.claude-plugin/plugin.json is invalid JSON: ${error.message}`);
-    }
-  }
-  if (claudePlugin) {
-    if (typeof claudePlugin.name !== "string" || !pluginNamePattern.test(claudePlugin.name)) {
-      fail(".claude-plugin/plugin.json needs a lowercase kebab-case name.");
-    }
-    if (cursorPlugin && claudePlugin.name !== cursorPlugin.name) {
-      fail(
-        `.claude-plugin/plugin.json name "${claudePlugin.name}" must match .cursor-plugin/plugin.json name "${cursorPlugin.name}".`,
-      );
-    }
-  }
-
-  let claudeMarketplace = null;
-  if (existsSync(claudeMarketplacePath)) {
-    try {
-      claudeMarketplace = loadJson(claudeMarketplacePath);
-    } catch (error) {
-      fail(`.claude-plugin/marketplace.json is invalid JSON: ${error.message}`);
-    }
-  }
-  if (claudeMarketplace) {
-    if (typeof claudeMarketplace.name !== "string" || claudeMarketplace.name.length === 0) {
-      fail(".claude-plugin/marketplace.json needs a name.");
-    }
-    if (
-      !claudeMarketplace.owner ||
-      typeof claudeMarketplace.owner.name !== "string" ||
-      claudeMarketplace.owner.name.length === 0
-    ) {
-      fail(".claude-plugin/marketplace.json needs owner.name.");
-    }
-    if (!Array.isArray(claudeMarketplace.plugins) || claudeMarketplace.plugins.length === 0) {
-      fail(".claude-plugin/marketplace.json plugins must be a non-empty array.");
-    } else {
-      for (const [index, entry] of claudeMarketplace.plugins.entries()) {
-        const label = `.claude-plugin plugins[${index}]`;
-        if (!entry || typeof entry !== "object") {
-          fail(`${label} must be an object.`);
-          continue;
-        }
-        if (typeof entry.name !== "string" || entry.name.length === 0) {
-          fail(`${label} needs a name.`);
-        }
-        if (typeof entry.source !== "string" || !entry.source.startsWith("./")) {
-          fail(
-            `${label}.source must start with "./". Claude Code marketplace validation rejects a relative source without that prefix.`,
-          );
-          continue;
-        }
-        if (!isSafeRelativePath(entry.source)) {
-          fail(`${label}.source "${entry.source}" is not a safe relative path.`);
-          continue;
-        }
-        const pluginDir = resolve(root, entry.source);
-        const nested = join(pluginDir, ".claude-plugin/plugin.json");
-        if (!existsSync(nested)) {
-          fail(`${label}.source "${entry.source}" is missing .claude-plugin/plugin.json.`);
-          continue;
-        }
-        const nestedPlugin = loadJson(nested);
-        if (nestedPlugin.name !== entry.name) {
-          fail(
-            `${label} name "${entry.name}" must match .claude-plugin/plugin.json name "${nestedPlugin.name}".`,
-          );
-        }
-      }
-    }
-  }
-
-  const versions = [
-    cursorPlugin?.version,
-    claudePlugin?.version,
-  ].filter((value) => value !== undefined);
-  if (new Set(versions).size > 1) {
-    fail(
-      `Manifest versions differ: cursor=${cursorPlugin?.version} claude=${claudePlugin?.version}. Keep them equal.`,
-    );
   }
 
   const skillFiles = listSkillFiles(join(root, "skills"));

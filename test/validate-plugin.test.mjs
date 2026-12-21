@@ -30,7 +30,6 @@ function makeValidFixture() {
   const root = mkdtempSync(join(tmpdir(), "zooce-plugin-"));
   temps.push(root);
   mkdirSync(join(root, ".cursor-plugin"));
-  mkdirSync(join(root, ".claude-plugin"));
   mkdirSync(join(root, "skills/demo-skill"), { recursive: true });
   mkdirSync(join(root, "agents"));
   writeJson(join(root, ".cursor-plugin/plugin.json"), {
@@ -43,16 +42,6 @@ function makeValidFixture() {
     name: "zooce",
     owner: { name: "Zooce" },
     plugins: [{ name: "zooce", source: "./", description: "Personal skills." }],
-  });
-  writeJson(join(root, ".claude-plugin/plugin.json"), {
-    name: "zooce",
-    version: "1.0.0",
-    description: "Personal skills.",
-  });
-  writeJson(join(root, ".claude-plugin/marketplace.json"), {
-    name: "zooce",
-    owner: { name: "Zooce" },
-    plugins: [{ name: "zooce", source: "./" }],
   });
   writeFileSync(
     join(root, "skills/demo-skill/SKILL.md"),
@@ -136,25 +125,6 @@ describe("validate-plugin", () => {
     assert.match(result.stderr, /missing YAML frontmatter/);
   });
 
-  it("rejects a Claude marketplace name that does not match plugin.json", () => {
-    const root = makeValidFixture();
-    const path = join(root, ".claude-plugin/marketplace.json");
-    const marketplace = JSON.parse(readFileSync(path, "utf8"));
-    marketplace.plugins[0].name = "other";
-    writeJson(path, marketplace);
-    const result = runValidator(root);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /must match/);
-  });
-
-  it("rejects a missing Claude marketplace file", () => {
-    const root = makeValidFixture();
-    rmSync(join(root, ".claude-plugin/marketplace.json"));
-    const result = runValidator(root);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /\.claude-plugin\/marketplace\.json is missing/);
-  });
-
   it("rejects a plugin stop hook that omits CURSOR_PLUGIN_ROOT", () => {
     const root = makeValidFixture();
     mkdirSync(join(root, "hooks"));
@@ -188,17 +158,6 @@ describe("validate-plugin", () => {
     const result = runValidator(root);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /must be executable/);
-  });
-
-  it("rejects mismatched manifest versions", () => {
-    const root = makeValidFixture();
-    const path = join(root, ".claude-plugin/plugin.json");
-    const plugin = JSON.parse(readFileSync(path, "utf8"));
-    plugin.version = "9.9.9";
-    writeJson(path, plugin);
-    const result = runValidator(root);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Manifest versions differ/);
   });
 });
 
