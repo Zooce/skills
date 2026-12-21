@@ -72,6 +72,15 @@ describe("validate-plugin", () => {
     assert.equal(result.status, 0, result.stderr);
   });
 
+  it("rejects a reintroduced .claude-plugin directory", () => {
+    const root = makeValidFixture();
+    mkdirSync(join(root, ".claude-plugin"));
+    const result = runValidator(root);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /\.claude-plugin\//);
+    assert.match(result.stderr, /Zooce\/skills ships \.cursor-plugin\/ only/);
+  });
+
   it("rejects an unknown plugin.json key", () => {
     const root = makeValidFixture();
     const path = join(root, ".cursor-plugin/plugin.json");

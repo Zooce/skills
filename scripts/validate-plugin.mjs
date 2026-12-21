@@ -129,6 +129,9 @@ export function validatePluginRepo(root) {
       ".cursor-plugin/marketplace.json is missing. Grok Build GitHub import needs this marketplace file.",
     );
   }
+  if (existsSync(join(root, ".claude-plugin"))) {
+    fail(".claude-plugin/ is present. Zooce/skills ships .cursor-plugin/ only.");
+  }
 
   let cursorPlugin = null;
   if (existsSync(cursorPluginPath)) {
