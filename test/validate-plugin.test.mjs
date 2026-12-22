@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -167,6 +168,28 @@ describe("validate-plugin", () => {
     const result = runValidator(root);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /must be executable/);
+  });
+
+  it("rejects a verify-stop hook that does not record HEAD before the turn", () => {
+    const root = makeValidFixture();
+    mkdirSync(join(root, "hooks"));
+    writeJson(join(root, "hooks/hooks.json"), {
+      version: 1,
+      hooks: {
+        stop: [
+          {
+            command: 'node "${CURSOR_PLUGIN_ROOT}/hooks/verify-stop.mjs"',
+            loop_limit: 2,
+          },
+        ],
+      },
+    });
+    const script = join(root, "hooks/verify-stop.mjs");
+    writeFileSync(script, "#!/usr/bin/env node\n");
+    chmodSync(script, 0o755);
+    const result = runValidator(root);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /beforeSubmitPrompt/);
   });
 });
 

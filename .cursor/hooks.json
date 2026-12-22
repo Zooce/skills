@@ -1,6 +1,12 @@
 {
   "version": 1,
   "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "command": "node hooks/verify-stop.mjs",
+        "timeout": 10
+      }
+    ],
     "stop": [
       {
         "command": "node hooks/verify-stop.mjs",

@@ -1,7 +1,17 @@
 #!/usr/bin/env node
 
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const LOOP_LIMIT = 2;
@@ -133,20 +143,220 @@ function defaultBranch(root) {
   return null;
 }
 
-function hasWorkToVerify(root) {
-  const porcelain = git(root, ["status", "--porcelain"]);
-  if (porcelain.status !== 0) {
+function headSha(root) {
+  const result = git(root, ["rev-parse", "HEAD"]);
+  if (result.status !== 0) {
+    return null;
+  }
+  const sha = result.stdout.trim();
+  return /^[0-9a-f]{40}$/i.test(sha) ? sha : null;
+}
+
+function currentBranch(root) {
+  const result = git(root, ["rev-parse", "--abbrev-ref", "HEAD"]);
+  if (result.status !== 0) {
+    return null;
+  }
+  const name = result.stdout.trim();
+  if (!name || name === "HEAD") {
+    return null;
+  }
+  return name;
+}
+
+function remoteBaseRef(root) {
+  const originHead = git(root, ["symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"]);
+  if (originHead.status === 0) {
+    const ref = originHead.stdout.trim();
+    if (ref.startsWith("refs/remotes/origin/")) {
+      return ref;
+    }
+  }
+  for (const name of ["origin/main", "origin/master"]) {
+    if (git(root, ["rev-parse", "--verify", "--quiet", name]).status === 0) {
+      return name;
+    }
+  }
+  return null;
+}
+
+function onDefaultBranch(root) {
+  const current = currentBranch(root);
+  const base = defaultBranch(root);
+  if (!current || !base) {
     return false;
   }
-  if (porcelain.stdout.trim().length > 0) {
+  if (current === base) {
     return true;
+  }
+  const remotePrefix = "origin/";
+  return base.startsWith(remotePrefix) && current === base.slice(remotePrefix.length);
+}
+
+function mergedIntoBase(root, head) {
+  if (onDefaultBranch(root)) {
+    return false;
+  }
+  const refs = new Set();
+  const base = defaultBranch(root);
+  if (base) {
+    refs.add(base);
+  }
+  const remote = remoteBaseRef(root);
+  if (remote) {
+    refs.add(remote);
+  }
+  for (const ref of refs) {
+    if (git(root, ["merge-base", "--is-ancestor", head, ref]).status === 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function stringField(value) {
+  return typeof value === "string" && value.length > 0 ? value : null;
+}
+
+function copyRecord(value) {
+  const out = Object.create(null);
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return out;
+  }
+  for (const key of Object.keys(value)) {
+    out[key] = value[key];
+  }
+  return out;
+}
+
+function emptyState() {
+  return {
+    seen: Object.create(null),
+    verified: Object.create(null),
+  };
+}
+
+function statePath(root) {
+  const override = stringField(process.env.ZOOCE_STOP_VERIFY_STATE_DIR);
+  const dir = override || join(tmpdir(), "zooce-verify-stop");
+  mkdirSync(dir, { recursive: true });
+  const key = createHash("sha256").update(resolve(root)).digest("hex").slice(0, 32);
+  return join(dir, `${key}.json`);
+}
+
+function readState(root) {
+  try {
+    const parsed = JSON.parse(readFileSync(statePath(root), "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return emptyState();
+    }
+    return {
+      seen: copyRecord(parsed.seen),
+      verified: copyRecord(parsed.verified),
+    };
+  } catch {
+    return emptyState();
+  }
+}
+
+function writeState(root, state) {
+  try {
+    const path = statePath(root);
+    const tmp = `${path}.${process.pid}.tmp`;
+    writeFileSync(tmp, `${JSON.stringify(state)}\n`);
+    renameSync(tmp, path);
+  } catch {
+    return;
+  }
+}
+
+function rememberTurnStart(payload) {
+  const conversationId = stringField(payload.conversation_id);
+  if (conversationId) {
+    for (const root of collectGitRoots(payload)) {
+      const head = headSha(root);
+      if (!head) {
+        continue;
+      }
+      const state = readState(root);
+      const previous = state.seen[conversationId];
+      const pending =
+        Boolean(previous) &&
+        typeof previous === "object" &&
+        !Array.isArray(previous) &&
+        (previous.pending === true || previous.head !== head);
+      state.seen[conversationId] = { head, pending };
+      writeState(root, state);
+    }
+  }
+  process.stdout.write(`${JSON.stringify({ continue: true })}\n`);
+}
+
+function rememberStop(root, payload, head, verified) {
+  if (!head) {
+    return;
+  }
+  const conversationId = stringField(payload.conversation_id);
+  const state = readState(root);
+  if (conversationId) {
+    state.seen[conversationId] = { head, pending: false };
+  }
+  if (verified) {
+    state.verified[head] = true;
+  }
+  if (conversationId || verified) {
+    writeState(root, state);
+  }
+}
+
+function treeStatus(root) {
+  const result = git(root, ["status", "--porcelain"]);
+  if (result.status !== 0) {
+    return null;
+  }
+  return result.stdout;
+}
+
+function classify(root, payload) {
+  const status = treeStatus(root);
+  if (status === null) {
+    return "skip";
+  }
+  if (status.trim().length > 0) {
+    return "dirty";
+  }
+  const head = headSha(root);
+  if (!head) {
+    return "skip";
+  }
+  if (mergedIntoBase(root, head)) {
+    return "skip";
+  }
+  const state = readState(root);
+  if (state.verified[head] === true) {
+    return "skip";
+  }
+  const conversationId = stringField(payload.conversation_id);
+  if (conversationId) {
+    const seen = state.seen[conversationId];
+    if (
+      seen &&
+      typeof seen === "object" &&
+      !Array.isArray(seen) &&
+      typeof seen.head === "string"
+    ) {
+      if (seen.head !== head || seen.pending === true) {
+        return "verify";
+      }
+      return "skip";
+    }
   }
   const base = defaultBranch(root);
   if (!base) {
-    return false;
+    return "skip";
   }
   const diff = git(root, ["diff", "--quiet", `${base}...HEAD`]);
-  return diff.status === 1;
+  return diff.status === 1 ? "verify" : "skip";
 }
 
 function readJson(path) {
@@ -242,6 +452,11 @@ function main() {
     return;
   }
 
+  if (payload.hook_event_name === "beforeSubmitPrompt") {
+    rememberTurnStart(payload);
+    return;
+  }
+
   if (payload.status !== "completed") {
     allowStop();
     return;
@@ -256,7 +471,10 @@ function main() {
   const roots = collectGitRoots(payload);
   const failures = [];
   for (const root of roots) {
-    if (!hasWorkToVerify(root)) {
+    const kind = classify(root, payload);
+    const head = headSha(root);
+    if (kind === "skip") {
+      rememberStop(root, payload, head, false);
       continue;
     }
     const detected = detectVerifyCommand(root);
@@ -267,8 +485,13 @@ function main() {
     if (!detected.command) {
       continue;
     }
+    rememberStop(root, payload, head, false);
     const result = runVerify(root, detected.command);
     if (result.status === 0) {
+      const after = treeStatus(root);
+      if (head && after !== null && after.trim().length === 0) {
+        rememberStop(root, payload, head, true);
+      }
       continue;
     }
     const combined = `${result.stdout ?? ""}${result.stderr ?? ""}`;
