@@ -371,8 +371,34 @@ function validateHooksManifest(root, relPath, options, fail) {
     fail(`${relPath} needs a non-empty hooks.stop array.`);
     return;
   }
-  for (const [index, hook] of stopHooks.entries()) {
-    const label = `${relPath} hooks.stop[${index}]`;
+  validateHookEntries(root, relPath, "stop", stopHooks, options, fail, { loopLimit: true });
+  const promptHooks = manifest.hooks.beforeSubmitPrompt;
+  if (hooksRunVerifyStop(stopHooks)) {
+    if (!hooksRunVerifyStop(promptHooks)) {
+      fail(
+        `${relPath} needs a beforeSubmitPrompt hook that runs verify-stop.mjs. The stop hook uses that record to ignore a clean turn.`,
+      );
+    }
+  }
+  if (Array.isArray(promptHooks) && promptHooks.length > 0) {
+    validateHookEntries(root, relPath, "beforeSubmitPrompt", promptHooks, options, fail, {
+      loopLimit: false,
+    });
+  }
+}
+
+function hooksRunVerifyStop(hooks) {
+  return (
+    Array.isArray(hooks) &&
+    hooks.some(
+      (hook) => hook && typeof hook.command === "string" && hook.command.includes("verify-stop.mjs"),
+    )
+  );
+}
+
+function validateHookEntries(root, relPath, event, hooks, options, fail, rules) {
+  for (const [index, hook] of hooks.entries()) {
+    const label = `${relPath} hooks.${event}[${index}]`;
     if (!hook || typeof hook !== "object" || Array.isArray(hook)) {
       fail(`${label} must be an object.`);
       continue;
@@ -383,10 +409,10 @@ function validateHooksManifest(root, relPath, options, fail) {
     }
     if (options.plugin && !hook.command.includes("${CURSOR_PLUGIN_ROOT}")) {
       fail(
-        `${label} command must include \${CURSOR_PLUGIN_ROOT}. Plugin stop hooks run from the workspace root.`,
+        `${label} command must include \${CURSOR_PLUGIN_ROOT}. Plugin hooks run from the workspace root.`,
       );
     }
-    if (hook.loop_limit !== 2 && hook.loop_limit !== 3) {
+    if (rules.loopLimit && hook.loop_limit !== 2 && hook.loop_limit !== 3) {
       fail(`${label} loop_limit must be 2 or 3.`);
     }
     if (hook.timeout !== undefined && (typeof hook.timeout !== "number" || hook.timeout <= 0)) {

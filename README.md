@@ -63,7 +63,9 @@ mise run verify
 
 ## Stop hook
 
-The plugin ships a `stop` hook in [`hooks/hooks.json`](./hooks/hooks.json). After a completed turn with code changes, [`hooks/verify-stop.mjs`](./hooks/verify-stop.mjs) runs the repo verification command. On failure it returns a `followup_message` so the agent keeps working. The hook writes `{}` to allow stop when `status` is `aborted` or `error`, when the tree has no uncommitted or branch changes, when no verification command exists, or when `loop_count` is already 2.
+The plugin ships hooks in [`hooks/hooks.json`](./hooks/hooks.json). `beforeSubmitPrompt` records `HEAD` for each git repo when a turn starts. Cloud agents do not run `sessionStart`; they do run `beforeSubmitPrompt`. The record is stored outside the repo, in the system temp directory, or in `ZOOCE_STOP_VERIFY_STATE_DIR` when that variable is set.
+
+On `stop`, [`hooks/verify-stop.mjs`](./hooks/verify-stop.mjs) runs the repo verification command when the working tree is dirty, when the turn created a commit, or when `HEAD` moved after the last completed stop and that commit has not been checked. A failed command returns `followup_message` so the agent keeps working. The stop hook writes `{}` when `status` is `aborted` or `error`, when the clean `HEAD` has nothing new to check, when that `HEAD` was already verified, when the branch tip is already in the base branch, when no verification command exists, or when `loop_count` is already 2.
 
 Command selection, in order:
 
@@ -79,6 +81,12 @@ Grok Build sessions with the plugin installed already run the plugin hook. For c
 {
   "version": 1,
   "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "command": "node hooks/verify-stop.mjs",
+        "timeout": 10
+      }
+    ],
     "stop": [
       {
         "command": "node hooks/verify-stop.mjs",
