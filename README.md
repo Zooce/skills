@@ -12,6 +12,7 @@ Plugin for Grok Build. Each skill is a `SKILL.md`. The `code-reviewer` agent rev
 
 | Rule | Description |
 | ---- | ----------- |
+| [fix-gaps-before-done](./rules/fix-gaps-before-done.mdc) | Fix gaps in the change you are shipping before you report the result. |
 | [review-before-pr](./rules/review-before-pr.mdc) | Launch `code-reviewer` before pushing a change that will become a pull request, for every target branch. |
 
 ## Skills
@@ -115,6 +116,7 @@ hooks/
 agents/
   code-reviewer.md
 rules/
+  fix-gaps-before-done.mdc
   review-before-pr.mdc
 skills/
   skill-name/

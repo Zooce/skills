@@ -1,0 +1,14 @@
+---
+description: Fix gaps in the change you are shipping before you report the result.
+alwaysApply: true
+---
+
+When the requested change still has gaps, leftovers, or work left undone, fix them before you report the result. Do not offer to file them. Do not wait to be asked.
+
+Keep the fix in the same work until those gaps are gone and verified.
+
+A cloud agent fixes gaps it finds in its own change before it ships. Do not list those gaps as left undone.
+
+Work that was explicitly deferred to a later change is not a gap.
+
+If a gap cannot be fixed without a decision only the repository owner can make, say what blocks it.
