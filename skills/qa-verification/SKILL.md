@@ -5,7 +5,7 @@ description: >
   tests, reproduce a bug with a minimal failing case, review someone
   else's tests for missing branches, or check a deployed environment.
   Use when proving a change before or after merge, or when the user runs
-  /zooce:qa-verification.
+  /qa-verification or /zooce:qa-verification.
 ---
 
 # QA verification

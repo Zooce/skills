@@ -6,7 +6,7 @@ description: >
   now enforces. Keep a table in AGENTS.md that pairs each rule with
   what enforces it. Use when `fix-it-for-good` picks this skill, when
   you already know the decision needs a judgment rule, when a rule file
-  grows, or when the user runs /zooce:fix-a-judgment. A repeated
+  grows, or when the user runs /fix-a-judgment or /zooce:fix-a-judgment. A repeated
   mistake or a correction starts at `fix-it-for-good`.
 ---
 

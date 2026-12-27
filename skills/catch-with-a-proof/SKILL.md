@@ -6,7 +6,7 @@ description: >
   model or proof. The proof fails on the real past failure and runs with
   one mise command. Use when `fix-it-for-good` picks this skill, when
   you already know the failure needs a proof agents run, or when the
-  user runs /zooce:catch-with-a-proof. A repeated mistake or a
+  user runs /catch-with-a-proof or /zooce:catch-with-a-proof. A repeated mistake or a
   correction starts at `fix-it-for-good`.
 ---
 

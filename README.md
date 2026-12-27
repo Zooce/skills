@@ -1,6 +1,6 @@
 # zooce
 
-Plugin for Grok Build. Each skill is a `SKILL.md`. The `code-reviewer` agent reviews a branch before it becomes a pull request. The marketplace has the same name.
+Skills for Grok, Codex, and Antigravity, plus the Grok Build plugin. Each skill is a `SKILL.md`. The `code-reviewer` agent reviews a branch before it becomes a pull request. The marketplace has the same name.
 
 ## Agents
 
@@ -19,7 +19,7 @@ Plugin for Grok Build. Each skill is a `SKILL.md`. The `code-reviewer` agent rev
 
 | Skill | Description |
 | ----- | ----------- |
-| [principles](./skills/principles/) | Make a small safe slice, prove the work, design from the data with no code comments, and keep writing short without dropping meaning. |
+| [principles](./skills/principles/) | Make a small safe slice, prove the work, design from the data with no code comments (put decisions and reasoning in commit messages), and keep writing short without dropping meaning. |
 | [fix-it-for-good](./skills/fix-it-for-good/) | When an agent is corrected or a problem recurs, find the repeated mistake types and apply the strongest skill that can stop each one. |
 | [design-it-out](./skills/design-it-out/) | Change the code so a failure cannot be written again, and delete the old examples agents would copy. |
 | [catch-it-statically](./skills/catch-it-statically/) | Add a check that fails on a past mistake and says what to do instead. |
@@ -41,11 +41,19 @@ Plugin for Grok Build. Each skill is a `SKILL.md`. The `code-reviewer` agent rev
 
 ## Install
 
-With the [Skills CLI](https://skills.sh/):
+Grok, Codex, and Antigravity all read personal skills from `~/.agents/skills/`. Install with the [Skills CLI](https://skills.sh/):
 
 ```bash
 npx skills add Zooce/skills
 npx skills add Zooce/skills@code-review
+```
+
+Or link each skill directory from a local checkout into `~/.agents/skills/` so all three hosts share one copy:
+
+```bash
+for skill in skills/*/; do
+  ln -sfn "$PWD/${skill%/}" "$HOME/.agents/skills/$(basename "$skill")"
+done
 ```
 
 In Grok Build, open Customize, choose From GitHub Repository, import `Zooce/skills`, then install `zooce` at User scope. The marketplace index is `.cursor-plugin/marketplace.json`.

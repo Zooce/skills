@@ -4,7 +4,7 @@ description: >
   Audit and harden GitHub Actions workflows: action pinning, GITHUB_TOKEN
   permissions, pull_request_target, script injection, OIDC, and
   Dependabot. Use when the user asks to audit, harden, or secure a
-  workflow, or runs /zooce:github-actions-hardening.
+  workflow, or runs /github-actions-hardening or /zooce:github-actions-hardening.
 ---
 
 # GitHub Actions hardening

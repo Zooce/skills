@@ -5,7 +5,7 @@ description: >
   one is available. Do not build or run the project. Docs and other
   writing are writing-review. Use when the user says "review the
   changes", "review my changes", "review this diff", "review the diff",
-  or runs /zooce:code-review.
+  or runs /code-review or /zooce:code-review.
 ---
 
 # Code review

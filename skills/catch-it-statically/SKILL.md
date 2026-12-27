@@ -7,7 +7,7 @@ description: >
   what to do instead, and it runs with the repo's other checks. Use when
   `fix-it-for-good` picks this skill, when you already know the failure
   needs a type, lint, or unit test, or when the user runs
-  /zooce:catch-it-statically. A repeated mistake or a correction starts
+  /catch-it-statically or /zooce:catch-it-statically. A repeated mistake or a correction starts
   at `fix-it-for-good`.
 ---
 

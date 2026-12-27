@@ -7,7 +7,7 @@ description: >
   change does instead of a diff to read. Use when `fix-it-for-good`
   picks this skill, when you already know a catch should become a
   lasting change or reviewers need evidence, or when the user runs
-  /zooce:learn-from-review. A repeated mistake or a correction starts
+  /learn-from-review or /zooce:learn-from-review. A repeated mistake or a correction starts
   at `fix-it-for-good`.
 ---
 

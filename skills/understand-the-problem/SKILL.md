@@ -8,7 +8,7 @@ description: >
   something in the current project, look it up before answering. Use
   when the user asks what the problem is, who has this problem, why it
   matters, why now, whether this is the right problem, to understand the
-  problem, or runs /understand-the-problem.
+  problem, or runs /understand-the-problem or /zooce:understand-the-problem.
 ---
 
 # Understand the problem

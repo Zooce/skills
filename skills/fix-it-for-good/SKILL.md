@@ -6,7 +6,7 @@ description: >
   can stop each one: design it out, catch it statically, catch with a
   proof, fix a judgment, or learn from review, in that order. Use
   when an agent repeats a mistake, a bug gets through, a reviewer
-  corrects a change, or the user runs /zooce:fix-it-for-good.
+  corrects a change, or the user runs /fix-it-for-good or /zooce:fix-it-for-good.
 ---
 
 # Fix it for good

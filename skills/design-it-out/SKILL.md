@@ -6,7 +6,7 @@ description: >
   delete every old example an agent could copy. Use when
   `fix-it-for-good` picks this skill, when you already know the failure
   needs a code change that removes the choice, or when the user runs
-  /zooce:design-it-out. A repeated mistake or a correction starts at
+  /design-it-out or /zooce:design-it-out. A repeated mistake or a correction starts at
   `fix-it-for-good`.
 ---
 

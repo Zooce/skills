@@ -4,7 +4,7 @@ description: >
   Review docs and other writing. Apply technical-writing. Do not review
   whether the code works. Use when the user asks to review docs, a README,
   an RFC, a commit message, a pull request description, or other writing,
-  or runs /zooce:writing-review.
+  or runs /writing-review or /zooce:writing-review.
 ---
 
 # Writing review

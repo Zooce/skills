@@ -5,7 +5,7 @@ description: >
   slice, prove the work, design from the data with no code comments, and
   keep writing short without dropping meaning. Use when changing code,
   writing, designing a change, reviewing, splitting work into slices, or
-  when the user runs /zooce:principles.
+  when the user runs /principles or /zooce:principles.
 ---
 
 # Principles
@@ -32,7 +32,7 @@ Remove every unknown you can. Name any unknown that remains.
 
 ## Code
 
-Do not write a code comment. If the code needs a comment, it is not obvious. Design it again.
+Do not write a code comment. If the code needs a comment, it is not obvious. Design it again. Put decisions and reasoning in the commit message.
 
 Start from the data. Software is data and transformations of that data. A software problem is a data problem.
 

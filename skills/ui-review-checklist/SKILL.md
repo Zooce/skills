@@ -4,7 +4,7 @@ description: >
   Review a change that alters what a user sees or does, such as layout,
   flows, UI copy, or CLI prompts and messages, using evidence from the
   real UI. Use before approving a user-facing change, or when the user
-  runs /zooce:ui-review-checklist.
+  runs /ui-review-checklist or /zooce:ui-review-checklist.
 ---
 
 # UI review checklist

@@ -4,7 +4,7 @@ description: >
   Read, change, or debug repository rulesets, required status checks,
   check-name matching, and bypass actors. Use when a pull request is
   stuck on "Expected, waiting for status", when changing a ruleset, or
-  when the user runs /zooce:github-rulesets-required-checks.
+  when the user runs /github-rulesets-required-checks or /zooce:github-rulesets-required-checks.
 ---
 
 # Rulesets and required checks

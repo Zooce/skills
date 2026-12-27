@@ -5,7 +5,7 @@ description: >
   runs with documented commands and agents can run every task safely.
   Use when adding or changing mise.toml, task scripts, local setup docs,
   or a deploy, migrate, or sync command, or when the user runs
-  /zooce:dev-tooling-mise.
+  /dev-tooling-mise or /zooce:dev-tooling-mise.
 ---
 
 # Dev tooling with mise

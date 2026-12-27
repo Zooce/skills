@@ -4,7 +4,7 @@ description: >
   Use the gh CLI to open and inspect pull requests, watch and debug
   workflow runs, read rulesets, and cut releases. Use when a task needs
   gh for pull requests, CI runs, rulesets, or releases, or the user runs
-  /zooce:gh-cli-ci-ops.
+  /gh-cli-ci-ops or /zooce:gh-cli-ci-ops.
 ---
 
 # gh CLI for pull requests and CI

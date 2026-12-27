@@ -4,7 +4,7 @@ description: >
   Review a plan or change for security risk, review a change to who
   holds a credential, or handle a possibly leaked secret. Use when the
   user asks for a security review, when a change touches auth, secrets,
-  CI, or access, or when the user runs /zooce:security-review.
+  CI, or access, or when the user runs /security-review or /zooce:security-review.
 ---
 
 # Security review
