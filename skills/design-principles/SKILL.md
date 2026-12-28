@@ -14,7 +14,11 @@ description: >
 
 Read the project's durable principles before deciding. They record decisions that should stay true across changes, not a preference for this task.
 
-If the project has no principles yet, or a decision depends on one that is not written down, propose the principle, say which past decision it comes from, and wait for the user to accept or change it. Do not invent a principle and treat it as settled.
+A rule answers one question, such as "don't touch the menu". A principle answers the next many, such as "one obvious way to do each thing". Write principles, not rules.
+
+If the project has no principles yet, or the set is still thin, read recent commits and decisions. Find what the user keeps saying yes and no to. Propose each principle with the commits or decisions that show it, and wait for the user to accept or change it. Do not invent a principle and treat it as settled. Do not fix a count of principles.
+
+If a decision depends on a principle that is not written down, propose it the same way.
 
 When the principles cover the decision:
 
@@ -25,4 +29,4 @@ When the principles cover the decision:
 
 When a decision reveals a principle that will matter again, propose adding it. Add it only after the user agrees, until the set has been evaluated.
 
-To evaluate the set, take a past decision whose outcome is known, apply the principles without looking at that outcome, and record whether they pick the same choice. A principle that cannot be applied to a real decision is not durable yet.
+To evaluate the set, take a past decision whose outcome is hidden, apply the principles without looking at that outcome, and record whether they pick the same choice. A principle that cannot be applied to a real decision is not durable yet.

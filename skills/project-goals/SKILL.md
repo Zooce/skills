@@ -12,8 +12,10 @@ Success is a measure, not a slogan. For the project, and for each subsystem the 
 
 - The outcome that counts as success.
 - How that outcome is measured, and where the measurement comes from.
-- The current value, if it is known. If it is not known, say so.
+- The current value and the target value, such as today 48% and goal 70%. Measure the current value now when you can get it. Say unknown only when it cannot be measured yet.
 - What would count as worse.
+
+A measurable target lets the agent try, measure, and try again. A vague goal makes it guess and wait for review.
 
 A subsystem goal must serve the project goal. If it does not, say which project goal it conflicts with.
 
