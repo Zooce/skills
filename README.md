@@ -20,6 +20,9 @@ Skills for Grok, Codex, and Antigravity, plus the Grok Build plugin. Each skill 
 | Skill | Description |
 | ----- | ----------- |
 | [principles](./skills/principles/) | Make a small safe slice, prove the work, design from the data with no code comments (put decisions and reasoning in commit messages), and keep writing short without dropping meaning. |
+| [design-principles](./skills/design-principles/) | Apply the project's durable decision principles when choosing among designs, scoping a change, or resolving a trade-off. |
+| [project-goals](./skills/project-goals/) | State how success is measured for the project and for each subsystem. |
+| [empirical-research](./skills/empirical-research/) | Research a new ask or idea against the project's principles and goals, and check the conclusion with evidence. |
 | [fix-it-for-good](./skills/fix-it-for-good/) | When an agent is corrected or a problem recurs, find the repeated mistake types and apply the strongest skill that can stop each one. |
 | [design-it-out](./skills/design-it-out/) | Change the code so a failure cannot be written again, and delete the old examples agents would copy. |
 | [catch-it-statically](./skills/catch-it-statically/) | Add a check that fails on a past mistake and says what to do instead. |
