@@ -18,4 +18,6 @@ Take the ask as a claim to test, not as a plan to execute.
 5. Say which option the principles and goals support, what the evidence showed, and what remains unknown.
 6. If the evidence contradicts a principle or a goal, report the contradiction. Do not rewrite the principle to fit the result.
 
-Early on, bring the conclusion back before acting on it. Once the principles and goals have been evaluated and cover this kind of decision, the conclusion can guide the work, and the evidence stays with it.
+Write every correction the user makes, and every lesson from the research, back into the project's principles and goals files after the user agrees.
+
+Early on, bring the conclusion back before acting on it. Evaluate the set as `design-principles` describes. Once the principles and goals have been evaluated and cover this kind of decision, the conclusion can guide the work, and the evidence stays with it.
