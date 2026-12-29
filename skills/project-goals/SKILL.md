@@ -14,6 +14,8 @@ Success is a measure, not a slogan. For the project, and for each subsystem the 
 - How that outcome is measured, and where the measurement comes from.
 - The current value and the target value, such as today 48% and goal 70%. Measure the current value now when you can get it. Say unknown only when it cannot be measured yet.
 - What would count as worse.
+- The priority order, which says which goal wins when two conflict.
+- The verification bar, which says what evidence a change must show before it counts as done for that part.
 
 A measurable target lets the agent try, measure, and try again. A vague goal makes it guess and wait for review.
 
