@@ -5,4 +5,4 @@ alwaysApply: true
 
 When a change will end up in a pull request, launch the `code-reviewer` subagent before you push that change. Do this for every target branch. Do this even when the pull request is opened by the platform after the push, and even when `code-reviewer` is not listed among the built-in subagents.
 
-Launch `code-reviewer` by name. Give it the task and the target branch. If the verdict is `FIX_REQUIRED`, fix every Act On finding and launch `code-reviewer` again. Do not push the change for the pull request while Act On findings remain.
+Launch `code-reviewer` by name. Give it the task and the target branch. Use at most two review rounds for each change pushed for a pull request. Run the review and fix every Act On finding. Review again. If that second review reports `APPROVE`, proceed as normal. If Act On findings remain after the second review, stop reviewing. Push and open or update the pull request, list the remaining findings in the pull request body, and do not self-merge. zooce decides.
