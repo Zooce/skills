@@ -12,6 +12,7 @@ Skills for Grok, Codex, and Antigravity, plus the Grok Build plugin. Each skill 
 
 | Rule | Description |
 | ---- | ----------- |
+| [ai-use](./rules/ai-use.mdc) | Keep restricted data out of AI tools, and disclose AI output when a service requires it. |
 | [fix-gaps-before-done](./rules/fix-gaps-before-done.mdc) | Fix gaps in the change you are shipping before you report the result. |
 | [review-before-pr](./rules/review-before-pr.mdc) | Launch `code-reviewer` before pushing a change that will become a pull request, for every target branch. |
 
@@ -128,6 +129,7 @@ hooks/
 agents/
   code-reviewer.md
 rules/
+  ai-use.mdc
   fix-gaps-before-done.mdc
   review-before-pr.mdc
 skills/

@@ -1,0 +1,12 @@
+---
+description: Keep restricted data out of AI tools, and disclose AI output when a service requires it.
+alwaysApply: true
+---
+
+Never put any of these into an AI tool, prompt, issue, PR, log, or commit: customer or player personal data (especially children's data), passwords, API keys, or tokens, or anything under an NDA or owned by a third party. Use only the project's own non-confidential material, public information, and synthetic or seeded test data. Why: submitted content can be kept and used by the provider.
+
+If restricted data reaches an AI tool anyway, stop the work, tell the owner, and revoke any exposed secret.
+
+Add an AI-output disclosure wherever a service's terms require one.
+
+Provider training on allowed content is fine; do not add opt-outs.
